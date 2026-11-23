@@ -3,6 +3,7 @@ import os
 import shutil
 import sys
 from colorama import init, Fore
+from cookie_parser import extract_cookies_from_text
 
 init()
 
@@ -109,50 +110,31 @@ try:
     for filename in os.listdir(folder_path):
         filepath = os.path.join(folder_path, filename)
         if os.path.isfile(filepath):
-            file_type = identify_file(filepath)
-            if file_type == "json":
-                destination_path = os.path.join(path, filename)
-                if os.path.exists(destination_path):
-                    with open(filepath, "r", encoding="utf-8") as f:
-                        new_data = json.load(f)
-                    append_json_files(destination_path, new_data)
-                    print(
-                        Fore.GREEN
-                        + f"[✔️] {filename} - Appended to 'json_cookies' folder!"
-                        + Fore.RESET
-                    )
-                else:
-                    shutil.copy(filepath, destination_path)
-                    print(
-                        Fore.GREEN
-                        + f"[✔️] {filename} - Copied to 'json_cookies' folder!"
-                        + Fore.RESET
-                    )
-            elif file_type == "netscape":
-                with open(filepath, "r", encoding="utf-8") as file:
+            try:
+                with open(filepath, "r", encoding="utf-8", errors="ignore") as file:
                     content = file.read()
+                extracted = extract_cookies_from_text(content, filename)
+                if not extracted:
+                    print(Fore.RED + f"[!] {filename} - No valid cookies found!" + Fore.RESET)
+                    continue
 
-                json_data = json.loads(convert_netscape_cookie_to_json(content))
-
-                destination_path = os.path.join(path, filename)
-                if os.path.exists(destination_path):
-                    append_json_files(destination_path, json_data)
-                    print(
-                        Fore.GREEN
-                        + f"[✔️] {filename} - Appended to 'json_cookies' folder!"
-                        + Fore.RESET
-                    )
-                else:
+                base = os.path.splitext(filename)[0]
+                if len(extracted) == 1 and filename.endswith(".json"):
+                    destination_path = os.path.join(path, filename)
                     with open(destination_path, "w", encoding="utf-8") as f:
-                        f.write(json.dumps(json_data, indent=4))
-                    print(Fore.GREEN + f"[✔️] {filename} - DONE!" + Fore.RESET)
+                        json.dump(extracted[0][1], f, indent=4)
                     no_of_cookies += 1
-            else:
-                print(
-                    Fore.RED
-                    + f"[⚠️] {filename} - Error: File type could not be identified!"
-                    + Fore.RESET
-                )
+                    print(Fore.GREEN + f"[+] {filename} - DONE!" + Fore.RESET)
+                else:
+                    for idx, (label, cookies) in enumerate(extracted, 1):
+                        out_name = f"{base}_hit_{idx}.json" if len(extracted) > 1 else f"{base}.json"
+                        destination_path = os.path.join(path, out_name)
+                        with open(destination_path, "w", encoding="utf-8") as f:
+                            json.dump(cookies, f, indent=4)
+                        no_of_cookies += 1
+                    print(Fore.GREEN + f"[+] {filename} - Extracted {len(extracted)} cookies!" + Fore.RESET)
+            except Exception as e:
+                print(Fore.RED + f"[!] {filename} - Error: {e}" + Fore.RESET)
 
     print(
         Fore.YELLOW
