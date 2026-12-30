@@ -1,0 +1,56 @@
+// Netflix Cookie Checker for OpenBullet 2 (Multi-Bot Folder Queue)
+// Requires: NetflixCookieParser plugin (NetflixCookieParser.zip)
+// Input: Custom Input "CookieFolder" (folder path containing .txt/.json files)
+
+BLOCK:ConstantString
+  value = ""
+  => CAP @Result
+ENDBLOCK
+
+BLOCK:ConstantString
+  value = $"<input.CookieFolder>"
+  => VAR @targetPath
+ENDBLOCK
+
+IF STRINGKEY @targetPath EqualTo ""
+  BLOCK:ConstantString
+    value = $"<input.DATA>"
+    => VAR @targetPath
+  ENDBLOCK
+END
+
+BLOCK:DequeueNetflixCookieFile
+  folderPath = @targetPath
+  => VAR @nextFile
+ENDBLOCK
+
+IF STRINGKEY @nextFile EqualTo "DONE"
+  data.STATUS = "NONE";
+  await System.Threading.Tasks.Task.Delay(2000, data.CancellationToken);
+  return;
+END
+
+IF STRINGKEY @nextFile Contains "INVALID:"
+  BLOCK:ConstantString
+    value = @nextFile
+    => CAP @Result
+  ENDBLOCK
+  data.STATUS = "CUSTOM";
+  return;
+END
+
+BLOCK:CheckSingleNetflixCookieFile
+  filePath = @nextFile
+  outputRoot = @targetPath
+  => CAP @Result
+ENDBLOCK
+
+BLOCK:Keycheck
+  banIfNoMatch = False
+  KEYCHAIN SUCCESS OR
+    STRINGKEY @Result Contains "LIVE|"
+  KEYCHAIN CUSTOM OR
+    STRINGKEY @Result Contains "INVALID FORMAT|"
+  KEYCHAIN FAIL OR
+    STRINGKEY @Result Contains "DIE|"
+ENDBLOCK

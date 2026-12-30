@@ -471,12 +471,13 @@ class CheckerTab(tk.Frame):
     def __init__(self, parent, log: LogPanel):
         super().__init__(parent, bg=CARD)
         self.log = log
-        self._running   = False
-        self._lock      = threading.Lock()
-        self._stats     = dict(total=0, working=0, expired=0,
-                               duplicate=0, extra=0, errors=0)
-        self._proxies   = []
-        self._proxy_idx = 0
+        self._running       = False
+        self._lock          = threading.Lock()
+        self._stats         = dict(total=0, working=0, expired=0,
+                                   duplicate=0, extra=0, errors=0)
+        self._error_targets = []
+        self._proxies       = []
+        self._proxy_idx     = 0
         self._build()
 
     # ── UI ────────────────────────────────────────────────────
@@ -598,6 +599,9 @@ class CheckerTab(tk.Frame):
         self._stop_btn  = make_button(btn_row, "■  STOP", self._stop, color="#333")
         self._stop_btn.pack(side="left", padx=8)
         self._stop_btn.config(state="disabled")
+        self._recheck_btn = make_button(btn_row, "RE-CHECK ERRORS", self._recheck_errors, color="#333")
+        self._recheck_btn.pack(side="left")
+        self._recheck_btn.config(state="disabled")
 
     def _field(self, parent, label, default, attr, allow_file=False):
         row = tk.Frame(parent, bg=CARD)
@@ -705,24 +709,48 @@ class CheckerTab(tk.Frame):
             return
 
         self._running = True
+        self._error_targets = []
         self._stats   = dict(total=len(targets), working=0, expired=0,
                              duplicate=0, extra=0, errors=0)
         self._proxy_idx = 0
         self._update_stats()
         self.prog_var.set(0)
         self._start_btn.config(state="disabled")
+        self._recheck_btn.config(state="disabled")
         self._stop_btn.config(state="normal")
         self.log.log(f"Starting checker — {len(targets)} cookie(s) | threads: {self._threads_var.get()}", "info")
 
         threading.Thread(target=self._run_checker,
                          args=(targets,), daemon=True).start()
 
+    def _recheck_errors(self):
+        """Re-check only the cookies that previously failed with errors."""
+        if self._running or not self._error_targets:
+            return
+        if self._use_proxy.get() and not self._proxies:
+            self.log.log("Proxy enabled but no live proxies loaded. Validate first.", "warn")
+            return
+
+        targets = list(self._error_targets)
+        self._error_targets = []
+        self._running = True
+        self._stats["errors"] = 0
+        self._update_stats()
+        self.prog_var.set(0)
+        self._start_btn.config(state="disabled")
+        self._recheck_btn.config(state="disabled")
+        self._stop_btn.config(state="normal")
+        self.log.log(f"Re-checking {len(targets)} error cookie(s) | threads: {self._threads_var.get()}", "info")
+
+        threading.Thread(target=self._run_checker,
+                         args=(targets, True), daemon=True).start()
+
     def _stop(self):
         self._running = False
         self._status_var.set("Stopping…")
         self.log.log("Stop requested by user.", "warn")
 
-    def _run_checker(self, targets):
+    def _run_checker(self, targets, recheck_mode=False):
         out_dir = self._out_dir.get().strip() or "working_cookies"
         os.makedirs(out_dir, exist_ok=True)
         seen_cookie_fingerprints = load_cookie_fingerprints(out_dir)
@@ -731,6 +759,11 @@ class CheckerTab(tk.Frame):
 
         def process(target):
             if not self._running:
+                if recheck_mode:
+                    with self._lock:
+                        self._error_targets.append(target)
+                        self._stats["errors"] += 1
+                    self._update_stats()
                 return
             label, cookies = target
             fingerprint = cookie_fingerprint(cookies)
@@ -799,6 +832,7 @@ class CheckerTab(tk.Frame):
         self._running = False
         self._start_btn.config(state="normal")
         self._stop_btn.config(state="disabled")
+        self._recheck_btn.config(state="normal" if self._error_targets else "disabled")
         self._status_var.set("Done")
         self.prog_var.set(100)
         s = self._stats
@@ -885,6 +919,7 @@ class CheckerTab(tk.Frame):
 
             with self._lock:
                 self._stats["errors"] += 1
+                self._error_targets.append((filename, cookies))
             self.log.log(f"[FAILED]  {filename} — max retries reached", "err")
             self._update_stats()
             return None

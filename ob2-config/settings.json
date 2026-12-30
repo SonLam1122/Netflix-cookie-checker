@@ -1,0 +1,48 @@
+{
+  "GeneralSettings": {
+    "SuggestedBots": 20,
+    "MaximumCPM": 0,
+    "SaveEmptyCaptures": false,
+    "ContinueStatuses": [
+      "SUCCESS",
+      "NONE"
+    ]
+  },
+  "ProxySettings": {
+    "UseProxies": true,
+    "MaxUsesPerProxy": 0,
+    "BanLoopEvasionOverride": -1,
+    "BanProxyStatuses": [
+      "BAN",
+      "ERROR"
+    ],
+    "AllowedProxyTypes": [
+      "Http",
+      "Socks4",
+      "Socks5",
+      "Socks4a"
+    ]
+  },
+  "InputSettings": {
+    "CustomInputs": [
+      {
+        "Description": "Folder path containing .txt/.json Netflix cookie files (or single file path)",
+        "VariableName": "CookieFolder",
+        "DefaultAnswer": ""
+      }
+    ]
+  },
+  "DataSettings": {
+    "AllowedWordlistTypes": [
+      "Default"
+    ],
+    "UrlEncodeDataAfterSlicing": false,
+    "DataRules": []
+  },
+  "ScriptSettings": {
+    "QuitBrowserStatuses": [
+      "BAN",
+      "RETRY"
+    ]
+  }
+}

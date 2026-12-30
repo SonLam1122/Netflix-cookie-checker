@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>NetflixCookieParser</AssemblyName>
+    <RootNamespace>NetflixCookieParser</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="RuriLib">
+      <HintPath>C:\Users\admin\Desktop\OpenBullet2.Native-win-x64\libraries\RuriLib.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

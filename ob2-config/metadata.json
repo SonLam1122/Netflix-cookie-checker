@@ -1,0 +1,11 @@
+{
+  "Name": "Netflix Cookie Checker",
+  "Author": "Checker",
+  "Category": "Streaming / Netflix",
+  "CreationDate": "2026-12-31T01:05:00+07:00",
+  "LastModified": "2026-12-31T01:05:00+07:00",
+  "Base64Image": "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAA7klEQVR42u3bMQ6EMAxE0bT03P92nAM6GoRCnFjCMz8SLfI8LbuJWbfWWce2n5WvFlnVQ4cxVIN/gnAJ/4pgDeAW/oEAgDOAa/gbAQAAAAAAAADiV29l3f9XnwB7gMxCAQCgOMBssRIAMwXLAESLlgKIFA6AGsBo8RI/gzMBZPYB0RBSG6FIEHmAXhi5rbA9wCiC7GFoBkvmNBh9ZKQBVnxxluoH2AP0EGw6QiPbaNmWWNaBqlRPEAB3gMz2Wqm2uD1A9is3XowAAEBtgFUIpQFW3J+/yAAAAAAAAOAMwMQIAAAwNgcAo7MMT9uOz1/TylOooCH3RQAAAABJRU5ErkJggg==",
+  "Plugins": [
+    "NetflixCookieParser"
+  ]
+}
